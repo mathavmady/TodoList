@@ -1,10 +1,17 @@
-{%import 'macros.html' as ele %}
-{% extends 'index.html' %}
-{% block content%}
+{%import 'macros.html' as ele %} 
+{% block add %} 
+{% if item %}
+<h2>Edit Item</h2>
+{% else %}
 <h2>Add Item</h2>
-<form action="{{url_for('add')}}" method="post">
-    {{%call ele.input_field("list","Add your Item here!","text")%}}
-    <button type="submit">Add</button>
-{% endcall %}
+{% endif %}
+
+<form
+  action="{% if item %}{{ url_for('edit', id=item.id) }}{% else %}{{ url_for('add') }}{% endif %}"
+  method="post"
+>
+  {% call ele.input_field("list","Add your Item here!","text", item.list if item else '' ) %}
+  <button type="submit"> {% if item%} Update {%else%} Add {%endif %}</button>
+  {% endcall %}
 </form>
 {% endblock %}

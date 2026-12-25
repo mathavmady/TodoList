@@ -1,0 +1,19 @@
+{%block detail%}
+<table border="1">
+  {% for d in detail %}
+  <tr>
+    <td>{{d.list}}</td>
+    <td>
+      <a href="{{url_for('delete',id=d.id)}}"
+        ><button type="submit">Delete</button></a
+      >
+    </td>
+    <td>
+      <a href="{{url_for('edit',id=d.id)}}"
+        ><button type="submit">Edit</button></a
+      >
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{%endblock%}
