@@ -1,0 +1,10 @@
+{%import 'macros.html' as ele %}
+{% extends 'index.html' %}
+{% block content%}
+<h2>Add Item</h2>
+<form action="{{url_for('add')}}" method="post">
+    {{%call ele.input_field("list","Add your Item here!","text")%}}
+    <button type="submit">Add</button>
+{% endcall %}
+</form>
+{% endblock %}
