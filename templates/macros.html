@@ -1,6 +1,5 @@
 {% macro input_field(name,placeholder,type,value='')%}
-<label>{{name | title}}</label>
-<br>
+
 <input name="{{name}}" placeholder="{{placeholder}}" type="{{type}}" value="{{value}}">
 {{caller()}}
 {% endmacro %} 

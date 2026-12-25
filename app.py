@@ -25,19 +25,16 @@ def add():
 
         db.session.add(List(list=item))
         db.session.commit()
-        return redirect(url_for('details'))
-    return render_template('add.html',item='None')
-@app.route('/details')
-def details():
+        return redirect(url_for('add'))
     detail=db.session.execute(db.select(List)).scalars().all()
-    return render_template('details.html',detail=detail)
 
+    return render_template('add.html',item=None,detail=detail)
 @app.route('/delete/<int:id>')
 def delete(id):
     item=db.session.get(List,id)
     db.session.delete(item)
     db.session.commit()
-    return redirect(url_for('details'))
+    return redirect(url_for('add'))
 
 @app.route('/edit/<int:id>', methods=["GET", "POST"])
 def edit(id):
@@ -45,8 +42,9 @@ def edit(id):
     if request.method == "POST":
         item.list = request.form.get('list')
         db.session.commit()
-        return redirect(url_for('details'))
-    return render_template('add.html', item=item)
+        return redirect(url_for('add'))
+    detail=db.session.execute(db.select(List)).scalars().all()
+    return render_template('add.html', item=item,detail=detail)
 
 if __name__ == '__main__':
     app.run(debug=True)
