@@ -1,4 +1,12 @@
-{% extends 'details.html' %} {% import 'macros.html' as ele %} {% block detail
+{% extends 'index.html' %} 
+{% import 'macros.html' as ele %}
+
+{%block title%}
+ToDo List
+{% endblock %}
+
+
+ {% block content
 %} {% if item %}
 <h2>Edit Item</h2>
 {% else %}
@@ -8,11 +16,15 @@
   action="{% if item %}{{ url_for('edit', id=item.id) }}{% else %}{{ url_for('add') }}{% endif %}"
   method="POST"
 >
+<div class="input-group mb-3">
   {% call ele.input_field( "list", "Add your Item here!", "text", item.list if
   item else '' ) %}
-  <button type="submit">{{ 'Update' if item else 'Add' }}</button>
+    <button class="btn btn-primary ms-2" type="submit" id="button-addon2">{{'Update' if item else 'Add'}}</button>
+</div>
   {% endcall %}
 </form>
+
+
 <table border="1">
   {% for d in detail %}
   <tr>
@@ -26,4 +38,14 @@
   </tr>
   {% endfor %}
 </table>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/alert.js') }}"></script>
+
+{% if error %}
+<script>
+    message();
+</script>
+
+{% endif %}
 {% endblock %}

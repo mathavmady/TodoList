@@ -1,10 +1,10 @@
-from flask import Flask,redirect,url_for,render_template,request
+from flask import Flask,redirect,url_for,render_template,request,session
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 
 
 app=Flask(__name__)
-
+app.secret_key = "your-secret-key"
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///TodoList.db'
 
 db = SQLAlchemy(app)
@@ -22,13 +22,16 @@ def home():
 def add():
     if request.method=="POST":
         item=request.form['list']
-
+        if item.strip()=='':
+            session['error']=True
+            return redirect(url_for('add'))
         db.session.add(List(list=item))
         db.session.commit()
         return redirect(url_for('add'))
     detail=db.session.execute(db.select(List)).scalars().all()
+    error = session.pop('error', False)
+    return render_template('add.html',item=None,detail=detail,error=error)
 
-    return render_template('add.html',item=None,detail=detail)
 @app.route('/delete/<int:id>')
 def delete(id):
     item=db.session.get(List,id)
@@ -40,11 +43,16 @@ def delete(id):
 def edit(id):
     item = db.session.get(List, id)
     if request.method == "POST":
-        item.list = request.form.get('list')
+        val = request.form.get('list')
+        if(val.strip()==''):
+            session['error']=True
+            return redirect(url_for('edit',id=id))
+        item.list = val
         db.session.commit()
         return redirect(url_for('add'))
     detail=db.session.execute(db.select(List)).scalars().all()
-    return render_template('add.html', item=item,detail=detail)
+    error=session.pop('error',False)
+    return render_template('add.html', item=item,detail=detail,error=error)
 
 if __name__ == '__main__':
     app.run(debug=True)

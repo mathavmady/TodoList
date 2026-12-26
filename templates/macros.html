@@ -1,5 +1,11 @@
 {% macro input_field(name,placeholder,type,value='')%}
 
-<input name="{{name}}" placeholder="{{placeholder}}" type="{{type}}" value="{{value}}">
-{{caller()}}
-{% endmacro %} 
+<input
+  type="{{text}}"
+  class="form-control"
+  name="{{name}}"
+  placeholder="{{placeholder}}"
+  aria-describedby="button-addon2"
+  value="{{value}}"
+/>
+{{caller()}} {% endmacro %}
