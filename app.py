@@ -28,7 +28,13 @@ def add():
         db.session.add(List(list=item))
         db.session.commit()
         return redirect(url_for('add'))
-    detail=db.session.execute(db.select(List)).scalars().all()
+    page=request.args.get('page',1,type=int)
+    detail=db.paginate(
+        db.select(List),
+        page=page,
+        per_page=5,
+        error_out=False
+    )
     error = session.pop('error', False)
     return render_template('add.html',item=None,detail=detail,error=error)
 
@@ -50,7 +56,13 @@ def edit(id):
         item.list = val
         db.session.commit()
         return redirect(url_for('add'))
-    detail=db.session.execute(db.select(List)).scalars().all()
+    page=request.args.get('page',1,type=int)
+    detail=db.paginate(
+            db.select(List),
+            page=page,
+            per_page=5,
+            error_out=False
+    )
     error=session.pop('error',False)
     return render_template('add.html', item=item,detail=detail,error=error)
 
