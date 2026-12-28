@@ -12,7 +12,7 @@ migrate = Migrate(app, db)
 class List(db.Model):
     id=db.Column(db.Integer,primary_key=True)
     list=db.Column(db.String(100),nullable=True)
-
+    completed=db.Column(db.Boolean,default=False)
 
 @app.route('/')
 def home():
@@ -66,5 +66,13 @@ def edit(id):
     error=session.pop('error',False)
     return render_template('add.html', item=item,detail=detail,error=error)
 
+@app.route("/toggle/<int:id>", methods=["POST"])
+def complete(id):
+    item=db.session.get(List,id)
+    if item:
+        item.completed=not item.completed
+        db.session.commit()
+    page=request.form.get('page',1,type=int)
+    return redirect(url_for('add',page=page))
 if __name__ == '__main__':
     app.run(debug=True)

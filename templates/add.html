@@ -1,93 +1,120 @@
-{% extends 'index.html' %} 
-{% import 'macros.html' as ele %}
-
-{%block title%}
-ToDo List
-{% endblock %}
-
-
- {% block content%} 
- <div class="card shadow p-4 d-flex justify-content-center align-content cener">
-
-   {% if item %}
-   <a href="{{ url_for('add') }}" class="d-flex justify-content-end"> <button class="btn btn-secondary bi-arrow-left mb-3 mt-2"> BACK</button></a>
-   <h2>EDIT TASK</h2>
+{% extends 'index.html' %} {% import 'macros.html' as ele %} {%block title%}
+ToDo List {% endblock %} {% block content%}
+<div class="card shadow p-4 d-flex justify-content-center align-content cener">
+  {% if item %}
+  <a href="{{ url_for('add') }}" class="d-flex justify-content-end">
+    <button class="btn btn-secondary bi-arrow-left mb-3 mt-2">BACK</button></a
+  >
+  <h2>EDIT TASK</h2>
   {% else %}
   <h2>ADD TASK</h2>
   {% endif %}
- <br>
+  <br />
   <form
     action="{% if item %}{{ url_for('edit', id=item.id) }}{% else %}{{ url_for('add') }}{% endif %}"
     method="POST"
   >
-  <div class="input-group mb-3">
-    {% call ele.input_field( "list", "Add your Item here!", "text", item.list if
-    item else '' ) %}
-    {% if item%}
-      <button class="btn btn-warning ms-2 text-white" type="submit" id="button-addon2">UPDATE</button>
+    <div class="input-group mb-3">
+      {% call ele.input_field( "list", "Add your Item here!", "text", item.list
+      if item else '' ) %} {% if item%}
+      <button
+        class="btn btn-warning ms-2 text-white"
+        type="submit"
+        id="button-addon2"
+      >
+        UPDATE
+      </button>
       {% else %}
-       <button class="btn btn-primary ms-2" type="submit" id="button-addon2">ADD</button>
-       {% endif %}
-  </div>
+      <button class="btn btn-primary ms-2" type="submit" id="button-addon2">
+        ADD
+      </button>
+      {% endif %}
+    </div>
     {% endcall %}
   </form>
-    <table  class="table table-striped rounded-3 todo-table">
+  <table class="table table-striped rounded-3 todo-table">
     <thead class="text-center">
       <tr>
+         <th class="bg-dark rounded-3 text-white">STATUS</th>
         <th class="bg-secondary rounded-3 text-white">ITEMS</th>
-          <th class=" bg-primary text-white rounded-3">EDIT</th>
-          <th class="bg-danger text-white rounded-3">DELETE</th>
+        <th class="bg-primary text-white rounded-3">EDIT</th>
+        <th class="bg-danger text-white rounded-3">DELETE</th>
       </tr>
     </thead>
     <tbody>
       {% for d in detail %}
       <tr>
+        <!-- Mark as Completed-->
+        <td class="text-center rounded-3">
+          <form action="{{ url_for('complete', id=d.id) }}" method="POST">
+            <input type="hidden" name="page" value="{{ detail.page }}" />
+            <button type="submit" class="btn btn-sm {% if d.completed %}btn-success{% else %}btn-outline-secondary{% endif %}">
+              {% if d.completed %}
+              <i class="bi bi-check-circle-fill"></i> Completed 
+              {% else %}
+              <i class="bi bi-circle"></i> Pending 
+              {% endif %}
+            </button>
+          </form>
+        </td>
+        <!-- Display Data-->
         <td class="ps-5 fs-5 rounded-3">{{ d.list | title }}</td>
         <td class="text-center rounded-3">
-          <a href="{{ url_for('edit', id=d.id) }} "  class="text-primary "> <i class="bi bi-pencil-square fs-5"></i></a>
+          <a href="{{ url_for('edit', id=d.id) }} " class="text-primary">
+            <i class="bi bi-pencil-square fs-5"></i
+          ></a>
         </td>
         <td class="text-center rounded-3">
-          <a href="{{ url_for('delete', id=d.id) }}"  class="text-danger"  > <i class="bi bi-trash fs-5"></i></a>
+          <a href="{{ url_for('delete', id=d.id) }}" class="text-danger">
+            <i class="bi bi-trash fs-5"></i
+          ></a>
         </td>
       </tr>
       {% else %}
       <tr>
-          <td colspan="3" class="text-center text-muted">
-              No items available!
-          </td>
+        <td colspan="3" class="text-center text-muted">No items available!</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
-
+  <!--Pagination-->
   <nav>
-      <ul class="pagination justify-content-center">
-      <li class="page-item {% if not detail.has_prev %}disabled{% endif %}"><a class="page-link" href="{{url_for('add',page=detail.prev_num) if detail.has_prev else '#'}}">Previous</a></li>
+    <ul class="pagination justify-content-center">
+      <li class="page-item {% if not detail.has_prev %}disabled{% endif %}">
+        <a
+          class="page-link"
+          href="{{url_for('add',page=detail.prev_num) if detail.has_prev else '#'}}"
+          >Previous</a
+        >
+      </li>
 
-      {% for p in detail.iter_pages()%}
-      {%if p%}
+      {% for p in detail.iter_pages()%} {%if p%}
       <li class="page-item {% if p == detail.page %}active{% endif %}">
         <a class="page-link" href="{{url_for('add',page=p)}}">{{p}}</a>
       </li>
-       {% else %}
-                <li class="page-item disabled">
-                    <span class="page-link">...</span>
-                </li>
-      {%endif %}
-      {% endfor %}
-      <li class="page-item {% if not detail.has_next %}disabled{% endif %}"><a class="page-link" href="{{url_for('add',page=detail.next_num) if detail.has_next else '#'}}">Next</a></li>
+      {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">...</span>
+      </li>
+      {%endif %} {% endfor %}
+      <li class="page-item {% if not detail.has_next %}disabled{% endif %}">
+        <a
+          class="page-link"
+          href="{{url_for('add',page=detail.next_num) if detail.has_next else '#'}}"
+          >Next</a
+        >
+      </li>
     </ul>
   </nav>
-  
-  {% endblock %}
-  {% block scripts %}
+<!--Handle Empty Submission-->
+  {% endblock %} {% block scripts %}
   <script src="{{ url_for('static', filename='js/alert.js') }}"></script>
-  
+
   {% if error %}
   <script>
-      message();
+    message();
   </script>
-  
+
   {% endif %}
- </div>
+</div>
 {% endblock %}
