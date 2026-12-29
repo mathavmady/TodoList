@@ -14,10 +14,6 @@ __pycache__/
 # Flask
 instance/
 
-# Flask migrations (optional: usually commit migrations)
-# migrations/
-
-# IDE
 .idea/
 .vscode/
 

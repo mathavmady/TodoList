@@ -1,0 +1,44 @@
+{% extends 'index.html' %} {% import 'macros.html' as ele %} {%block title%}
+ToDo List {% endblock %} {% block content%}
+<div class="card shadow p-4 d-flex justify-content-center align-content-center">
+    <h2>EDIT TASK</h2>
+    <br />
+    
+    <form
+    action="{{ url_for('edit',id=item.id) }}"
+    method="POST"
+    >
+    <div class="input-group mb-3">
+        {% call ele.input_field( "list", "Add your Item here!", "text", item.list ) %} 
+        <div class="d-flex justify-content-between mt-3 w-100 ">
+         <button
+            class="btn btn-warning text-white "
+            type="submit"
+            id="button-addon2"
+            >
+            UPDATE
+        </button>
+        <a href="{{ url_for('add') }}">
+            <button type="button" class="btn btn-secondary  bi-arrow-left mb-3 mt-2">
+                BACK
+            </button>
+        </a>
+        </div>
+    {% endcall %}
+    </div>
+    </form>
+</div>
+
+  
+  <!--Handle Empty Submission-->
+  {% endblock %} {% block scripts %}
+  <script src="{{ url_for('static', filename='js/alert.js') }}"></script>
+
+  {% if error %}
+  <script>
+    message();
+  </script>
+
+  {% endif %}
+</div>
+{% endblock %}

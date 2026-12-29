@@ -1,18 +1,17 @@
 from flask import Flask,redirect,url_for,render_template,request,session
 from flask_migrate import Migrate
-from flask_sqlalchemy import SQLAlchemy
+from extension import db
+import os 
+from Model import List
+from dotenv import load_dotenv
 
-
+load_dotenv()
 app=Flask(__name__)
-app.secret_key = "your-secret-key"
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///TodoList.db'
+app.config['SECRET_KEY']=os.getenv('SECRET_KEY')
 
-db = SQLAlchemy(app)
+db.init_app(app)
 migrate = Migrate(app, db)
-class List(db.Model):
-    id=db.Column(db.Integer,primary_key=True)
-    list=db.Column(db.String(100),nullable=True)
-    completed=db.Column(db.Boolean,default=False)
 
 @app.route('/')
 def home():
@@ -29,25 +28,34 @@ def add():
         db.session.commit()
         return redirect(url_for('add'))
     page=request.args.get('page',1,type=int)
+    search=request.args.get('search','')
+    stmt = db.select(List)
+    if search:
+     stmt = stmt.where(List.list.ilike(f"%{search}%"))
     detail=db.paginate(
-        db.select(List),
+        stmt,
         page=page,
         per_page=5,
         error_out=False
     )
     error = session.pop('error', False)
-    return render_template('add.html',item=None,detail=detail,error=error)
+    return render_template('add.html',item=None,detail=detail,error=error,search=search)
 
 @app.route('/delete/<int:id>')
 def delete(id):
     item=db.session.get(List,id)
-    db.session.delete(item)
-    db.session.commit()
-    return redirect(url_for('add'))
+    if item:
+     db.session.delete(item)
+     db.session.commit()
+    page = request.args.get('page', 1, type=int)
+    search = request.args.get('search', '')
+    return redirect(url_for('add', page=page, search=search))
 
 @app.route('/edit/<int:id>', methods=["GET", "POST"])
 def edit(id):
     item = db.session.get(List, id)
+    if not item:
+        return redirect(url_for('add'))
     if request.method == "POST":
         val = request.form.get('list')
         if(val.strip()==''):
@@ -56,15 +64,9 @@ def edit(id):
         item.list = val
         db.session.commit()
         return redirect(url_for('add'))
-    page=request.args.get('page',1,type=int)
-    detail=db.paginate(
-            db.select(List),
-            page=page,
-            per_page=5,
-            error_out=False
-    )
+   
     error=session.pop('error',False)
-    return render_template('add.html', item=item,detail=detail,error=error)
+    return render_template('edit.html', item=item,error=error)
 
 @app.route("/toggle/<int:id>", methods=["POST"])
 def complete(id):
@@ -73,6 +75,7 @@ def complete(id):
         item.completed=not item.completed
         db.session.commit()
     page=request.form.get('page',1,type=int)
-    return redirect(url_for('add',page=page))
+    search = request.form.get('search', '')
+    return redirect(url_for('add',page=page, search=search))
 if __name__ == '__main__':
     app.run(debug=True)
