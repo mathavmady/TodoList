@@ -1,22 +1,34 @@
-from flask import Flask,redirect,url_for,render_template,request,session
+from flask import Flask,redirect,url_for,render_template,request,session,flash
 from flask_migrate import Migrate
 from extension import db
 import os 
-from Model import List
+from Model import List,Register
 from dotenv import load_dotenv
+from form import RegisterForm,Login
+from flask_bcrypt import Bcrypt
+from flask_login import LoginManager,login_user,login_required,logout_user
+
 
 load_dotenv()
 app=Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///TodoList.db'
 app.config['SECRET_KEY']=os.getenv('SECRET_KEY')
-
 db.init_app(app)
+
+login_manager=LoginManager()
+login_manager.init_app(app)
+login_manager.login_view='login'
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(Register, int(user_id))
+
+bcrypt=Bcrypt(app)
 migrate = Migrate(app, db)
 
 @app.route('/')
 def home():
     return render_template('home.html')
-
 @app.route('/add',methods=["GET","POST"])
 def add():
     if request.method=="POST":
@@ -77,5 +89,36 @@ def complete(id):
     page=request.form.get('page',1,type=int)
     search = request.form.get('search', '')
     return redirect(url_for('add',page=page, search=search))
+
+@app.route('/register', methods=['GET','POST'])
+def register():
+    form=RegisterForm()
+    if form.validate_on_submit():
+        password_hash=bcrypt.generate_password_hash(form.password.data)
+        detail=Register(
+            name=form.name.data,
+            email=form.email.data,
+            password=password_hash
+        )
+        db.session.add(detail)
+        db.session.commit()
+        flash("Registeration Successfull!","success")
+        return redirect(url_for('home'))
+    return render_template('register.html',form=form)
+
+@app.route('/login',methods=['GET','POST'])
+def login():
+    form=Login()
+    if form.validate_on_submit():
+        user=db.session.execute(db.select(Register).
+                                where(Register.email==form.email.data)).scalar_one_or_none()
+        if user and bcrypt.check_password_hash(user.password,form.password.data):
+            login_user(user)
+            flash("Login Successfull!", "success")
+            return redirect(url_for('home'))
+        flash("Invalid email or password!", "danger")
+    return render_template('login.html',form=form)
+
+
 if __name__ == '__main__':
     app.run(debug=True)

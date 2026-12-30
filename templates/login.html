@@ -1,0 +1,33 @@
+{%extends 'index.html'%}
+
+{%block title%}
+Login page
+{% endblock %}
+
+{% block content %}
+<div>
+    <form method="post">
+    {{form.hidden_tag()}}
+    <p>
+        {{form.email.label}}
+        {{form.email()}}
+    </p>
+    {% for err in form.email.errors%}
+    <p style="color: red;">{{err}}</p>
+    {% endfor %}
+    <p>
+        {{form.password.label}}
+        {{form.password()}}
+    </p>
+    {% for err in form.password.errors%}
+    <p style="color: red;">{{err}}</p>
+    {% endfor %}
+
+    {{form.submit()}}
+    </form>
+    <p>Do not registered? <a href="{{url_for('register')}}">Sign In</a></p>
+    
+</div>
+
+
+{% endblock %}
