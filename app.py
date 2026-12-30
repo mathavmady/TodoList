@@ -29,7 +29,9 @@ migrate = Migrate(app, db)
 @app.route('/')
 def home():
     return render_template('home.html')
+
 @app.route('/add',methods=["GET","POST"])
+@login_required
 def add():
     if request.method=="POST":
         item=request.form['list']
@@ -78,7 +80,7 @@ def edit(id):
         return redirect(url_for('add'))
    
     error=session.pop('error',False)
-    return render_template('edit.html', item=item,error=error)
+    return render_template('edit.html', item=item,error=error,show_nav=False)
 
 @app.route("/toggle/<int:id>", methods=["POST"])
 def complete(id):
@@ -104,12 +106,13 @@ def register():
         db.session.commit()
         flash("Registeration Successfull!","success")
         return redirect(url_for('home'))
-    return render_template('register.html',form=form)
+    return render_template('register.html',form=form,show_nav=False)
 
 @app.route('/login',methods=['GET','POST'])
 def login():
     form=Login()
     if form.validate_on_submit():
+        session['login']=True
         user=db.session.execute(db.select(Register).
                                 where(Register.email==form.email.data)).scalar_one_or_none()
         if user and bcrypt.check_password_hash(user.password,form.password.data):
@@ -117,7 +120,13 @@ def login():
             flash("Login Successfull!", "success")
             return redirect(url_for('home'))
         flash("Invalid email or password!", "danger")
-    return render_template('login.html',form=form)
+    return render_template('login.html',form=form,show_nav=False)
+
+@app.route('/logout')
+def logout():
+    session.pop('login',False)
+    logout_user()
+    return redirect(url_for('home'))
 
 
 if __name__ == '__main__':
