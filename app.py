@@ -3,11 +3,12 @@ from flask_migrate import Migrate
 from extension import db
 import os 
 from Model import List,Register
+import logging
 from dotenv import load_dotenv
 from form import RegisterForm,Login
 from flask_bcrypt import Bcrypt
-from flask_login import LoginManager,login_user,login_required,logout_user
-
+from flask_login import LoginManager,current_user,login_user,login_required,logout_user
+from logging.handlers import RotatingFileHandler
 
 load_dotenv()
 app=Flask(__name__)
@@ -25,6 +26,15 @@ def load_user(user_id):
 
 bcrypt=Bcrypt(app)
 migrate = Migrate(app, db)
+
+logger=app.logger
+logger.setLevel(logging.INFO)
+handler=RotatingFileHandler("app.log",mode='a', maxBytes=1024*1024, backupCount=3)
+formatter=logging.Formatter(
+    "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+handler.setFormatter(formatter)
+logger.addHandler(handler)
 
 @app.route('/')
 def home():
@@ -82,7 +92,7 @@ def edit(id):
     error=session.pop('error',False)
     return render_template('edit.html', item=item,error=error,show_nav=False)
 
-@app.route("/toggle/<int:id>", methods=["POST"])
+@app.route("/complete/<int:id>", methods=["POST"])
 def complete(id):
     item=db.session.get(List,id)
     if item:
@@ -104,8 +114,11 @@ def register():
         )
         db.session.add(detail)
         db.session.commit()
+        logger.info("Registeration Successful, User Id: %s : %s",detail.id,detail.name)
         flash("Registeration Successfull!","success")
         return redirect(url_for('home'))
+    if request.method=='POST':
+            logger.warning("Registration Failed due to form validation errors")
     return render_template('register.html',form=form,show_nav=False)
 
 @app.route('/login',methods=['GET','POST'])
@@ -117,14 +130,17 @@ def login():
                                 where(Register.email==form.email.data)).scalar_one_or_none()
         if user and bcrypt.check_password_hash(user.password,form.password.data):
             login_user(user)
+            logger.info("User logged in successfully")
             flash("Login Successfull!", "success")
             return redirect(url_for('home'))
+        logger.warning("Login failed!")
         flash("Invalid email or password!", "danger")
     return render_template('login.html',form=form,show_nav=False)
 
 @app.route('/logout')
 def logout():
     session.pop('login',False)
+    logger.info("Logout Succesfully by User ID: %s , Name: %s",current_user.id,current_user.name)
     logout_user()
     return redirect(url_for('home'))
 
