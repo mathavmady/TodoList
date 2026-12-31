@@ -1,135 +1,146 @@
-  {% extends 'index.html' %} {% import 'macros.html' as ele %} {%block title%}
-  ToDo List {% endblock %} {% block content%}
-  <div class="card shadow p-4 d-flex justify-content-center align-content-center">
-    <h2>ADD TASK</h2>
-    <br />
-    <!-- Search Form -->
-    <form action="{{ url_for('add') }}" method="GET">
-      <div class="input-group mb-4">
-        <input
-          type="text"
-          name="search"
-          class="form-control"
-          placeholder="Search your tasks..."
-          value="{{ search }}"
-        />
-        <button class="btn btn-primary" type="submit">
-          <i class="bi bi-search"></i> Search
-        </button>
-        {% if search %}
-        <a href="{{ url_for('add') }}" class="btn btn-secondary"> Clear </a>
-        {% endif %}  
-      </div>
-    </form>
-    {% if search %}
-    <p class="text-muted">
-      Search results for <strong>{{ search }}</strong>: {{ detail.total }}
-      tasks found.
-    </p>
-    {% endif %}
-    <form
-      action="{{ url_for('add') }}"
-      method="POST"
-    >
-      <div class="input-group mb-3">
-        {% call ele.input_field( "list", "Add your Item here!", "text",'' ) %} 
-        <button class="btn btn-primary ms-2" type="submit" id="button-addon2">
-          ADD
-        </button>
-      </div>
-      {% endcall %}
-    </form>
-    <table class="table table-striped rounded-3 todo-table">
-      <thead class="text-center">
-        <tr>
-          <th class="bg-dark rounded-3 text-white">STATUS</th>
-          <th class="bg-secondary rounded-3 text-white">ITEMS</th>
-          <th class="bg-primary text-white rounded-3">EDIT</th>
-          <th class="bg-danger text-white rounded-3">DELETE</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for d in detail %}
-        <tr>
-          <!-- Mark as Completed-->
-          <td class="text-center rounded-3">
-            <form action="{{ url_for('complete', id=d.id) }}" method="POST">
-              <input type="hidden" name="page" value="{{ detail.page }}" />
-              <input type="hidden" name="search" value="{{ search }}" />
-              <button
-                type="submit"
-                class="btn btn-sm {% if d.completed %}btn-success{% else %}btn-outline-secondary{% endif %}"
-              >
-                {% if d.completed %}
-                <i class="bi bi-check-circle-fill"></i> Completed {% else %}
-                <i class="bi bi-circle"></i> Pending {% endif %}
-              </button>
-            </form>
-          </td>
-          <!-- Display Data-->
-          <td class="ps-5 fs-5 rounded-3">{{ d.list | title }}</td>
-          <td class="text-center rounded-3">
-            <a href="{{ url_for('edit', id=d.id , page=detail.page,search=search) }} " class="text-primary">
-              <i class="bi bi-pencil-square fs-5"></i
-            ></a>
-          </td>
-          <td class="text-center rounded-3">
-            <a href="{{ url_for('delete', id=d.id, page=detail.page,search=search) }}" class="text-danger">
-              <i class="bi bi-trash fs-5"></i
-            ></a>
-          </td>
-        </tr>
-        {% else %}
-        <tr>
-          <td colspan="4" class="text-center text-muted">
-            {% if search%} No task found for {{search}} {% else %} No items
-            available!
-            {% endif%}
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    <!--Pagination-->
-    <nav>
-      <ul class="pagination justify-content-center">
-        <li class="page-item {% if not detail.has_prev %}disabled{% endif %}">
+{% extends 'index.html' %} {% import 'macros.html' as ele %} {%block title%}
+ToDo List {% endblock %} {% block content%}
+<div class="card shadow p-4 d-flex justify-content-center align-content-center">
+  <h2>ADD TASK</h2>
+  <br>
+  <form action="{{url_for('add')}}" method="get" class="d-flex gap-3">
+  <select name="sort" class="form-select" style="width: 100px;">
+    <option value="">Default</option>
+    <option value="asc">ASC</option>
+    <option value="desc">DESC</option>
+  </select>
+   <button class="btn btn-outline-primary" type="submit">Sort</button>
+  </form>
+  <br />
+  <!-- Search Form -->
+  <form action="{{ url_for('add') }}" method="GET">
+    <div class="input-group mb-4">
+      <input
+        type="text"
+        name="search"
+        class="form-control"
+        placeholder="Search your tasks..."
+        value="{{ search }}"
+      />
+      <button class="btn btn-primary" type="submit">
+        <i class="bi bi-search"></i> Search
+      </button>
+      {% if search %}
+      <a href="{{ url_for('add') }}" class="btn btn-secondary"> Clear </a>
+      {% endif %}
+    </div>
+  </form>
+  {% if search %}
+  <p class="text-muted">
+    Search results for <strong>{{ search }}</strong>: {{ detail.total }} tasks
+    found.
+  </p>
+  {% endif %}
+  <form action="{{ url_for('add') }}" method="POST">
+    <div class="input-group mb-3">
+      {% call ele.input_field( "list", "Add your Item here!", "text",'' ) %}
+      <button class="btn btn-primary ms-2" type="submit" id="button-addon2">
+        ADD
+      </button>
+    </div>
+    {% endcall %}
+  </form>
+  <table class="table table-striped rounded-3 todo-table">
+    <thead class="text-center">
+      <tr>
+        <th class="bg-dark rounded-3 text-white">STATUS</th>
+        <th class="bg-secondary rounded-3 text-white">ITEMS</th>
+        <th class="bg-primary text-white rounded-3">EDIT</th>
+        <th class="bg-danger text-white rounded-3">DELETE</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in detail %}
+      <tr>
+        <!-- Mark as Completed-->
+        <td class="text-center rounded-3">
+          <form action="{{ url_for('complete', id=d.id) }}" method="POST">
+            <input type="hidden" name="page" value="{{ detail.page }}" />
+            <input type="hidden" name="search" value="{{ search }}" />
+            <button
+              type="submit"
+              class="btn btn-sm {% if d.completed %}btn-success{% else %}btn-outline-secondary{% endif %}"
+            >
+              {% if d.completed %}
+              <i class="bi bi-check-circle-fill"></i> Completed {% else %}
+              <i class="bi bi-circle"></i> Pending {% endif %}
+            </button>
+          </form>
+        </td>
+        <!-- Display Data-->
+        <td class="ps-5 fs-5 rounded-3">{{ d.list | title }}</td>
+        <td class="text-center rounded-3">
           <a
-            class="page-link"
-            href="{{url_for('add',page=detail.prev_num,search=search) if detail.has_prev else '#'}}"
-            >Previous</a
+            href="{{ url_for('edit', id=d.id , page=detail.page,search=search) }} "
+            class="text-primary"
           >
-        </li>
-
-        {% for p in detail.iter_pages()%} {%if p%}
-        <li class="page-item {% if p == detail.page %}active{% endif %}">
-          <a class="page-link" href="{{url_for('add',page=p,search=search)}}"
-            >{{p}}</a
-          >
-        </li>
-        {% else %}
-        <li class="page-item disabled">
-          <span class="page-link">...</span>
-        </li>
-        {%endif %} {% endfor %}
-        <li class="page-item {% if not detail.has_next %}disabled{% endif %}">
+            <i class="bi bi-pencil-square fs-5"></i
+          ></a>
+        </td>
+        <td class="text-center rounded-3">
           <a
-            class="page-link"
-            href="{{url_for('add',page=detail.next_num,search=search) if detail.has_next else '#'}}"
-            >Next</a
+            href="{{ url_for('delete', id=d.id, page=detail.page,search=search) }}"
+            class="text-danger"
           >
-        </li>
-      </ul>
-    </nav>
-    <!--Handle Empty Submission-->
-    {% endblock %} {% block scripts %}
-    <script src="{{ url_for('static', filename='js/alert.js') }}"></script>
+            <i class="bi bi-trash fs-5"></i
+          ></a>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="4" class="text-center text-muted">
+          {% if search%} No task found for {{search}} {% else %} No items
+          available! {% endif%}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <!--Pagination-->
+  <nav>
+    <ul class="pagination justify-content-center">
+      <li class="page-item {% if not detail.has_prev %}disabled{% endif %}">
+        <a
+          class="page-link"
+          href="{{url_for('add',page=detail.prev_num,search=search) if detail.has_prev else '#'}}"
+          >Previous</a
+        >
+      </li>
 
-    {% if error %}
-    <script>
-      message();
-    </script>
+      {% for p in detail.iter_pages()%} {%if p%}
+      <li class="page-item {% if p == detail.page %}active{% endif %}">
+        <a class="page-link" href="{{url_for('add',page=p,search=search)}}"
+          >{{p}}</a
+        >
+      </li>
+      {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">...</span>
+      </li>
+      {%endif %} {% endfor %}
+      <li class="page-item {% if not detail.has_next %}disabled{% endif %}">
+        <a
+          class="page-link"
+          href="{{url_for('add',page=detail.next_num,search=search) if detail.has_next else '#'}}"
+          >Next</a
+        >
+      </li>
+    </ul>
+  </nav>
+  <!--Handle Empty Submission-->
+  {% endblock %} {% block scripts %}
+  <script src="{{ url_for('static', filename='js/alert.js') }}"></script>
 
-    {% endif %}
-  </div>
-  {% endblock %}
+  {% if error %}
+  <script>
+    message();
+  </script>
+
+  {% endif %}
+</div>
+{% endblock %}

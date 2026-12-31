@@ -53,9 +53,14 @@ def add():
         return redirect(url_for('add'))
     page=request.args.get('page',1,type=int)
     search=request.args.get('search','')
+    sort=request.args.get('sort','')
     stmt = db.select(List)
     if search:
      stmt = stmt.where(List.list.ilike(f"%{search}%"))
+    if sort=='asc':
+        stmt=stmt.order_by(List.list.asc())
+    elif sort=='desc':
+        stmt=stmt.order_by(List.list.desc())
     detail=db.paginate(
         stmt,
         page=page,
@@ -63,7 +68,7 @@ def add():
         error_out=False
     )
     error = session.pop('error', False)
-    return render_template('add.html',item=None,detail=detail,error=error,search=search)
+    return render_template('add.html',item=None,detail=detail,error=error,search=search,sort=sort)
 
 @app.route('/delete/<int:id>')
 def delete(id):
