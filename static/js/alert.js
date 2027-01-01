@@ -6,3 +6,7 @@ function message() {
     });
     toast.show();
 }
+
+function show_delete(){
+    confirm("Do you want to delete")
+}
